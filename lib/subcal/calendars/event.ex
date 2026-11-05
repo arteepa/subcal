@@ -123,8 +123,18 @@ defmodule Subcal.Calendars.Event do
 
           ends_at =
             case get_field(changeset, :end_time) do
-              nil -> DateTime.add(starts_at, 3600, :second)
-              end_time -> local_to_utc(end_date, end_time, timezone)
+              nil ->
+                DateTime.add(starts_at, 3600, :second)
+
+              end_time ->
+                # "9pm to 1am" on the same date means it ends the next morning.
+                end_date =
+                  if Date.compare(end_date, start_date) == :eq and
+                       Time.compare(end_time, start_time) == :lt,
+                     do: Date.add(end_date, 1),
+                     else: end_date
+
+                local_to_utc(end_date, end_time, timezone)
             end
 
           ends_at =

@@ -10,16 +10,16 @@ defmodule SubcalWeb.UserLive.Login do
       <div class="mx-auto max-w-sm space-y-4">
         <div class="text-center">
           <.header>
-            <p>Log in</p>
+            <p>Entrar</p>
             <:subtitle>
               <%= if @current_scope do %>
-                You need to reauthenticate to perform sensitive actions on your account.
+                Vuelve a iniciar sesión para hacer cambios sensibles en tu cuenta.
               <% else %>
-                Don't have an account? <.link
+                ¿No tienes cuenta? <.link
                   navigate={~p"/users/register"}
-                  class="font-semibold text-brand hover:underline"
+                  class="font-semibold text-primary hover:underline"
                   phx-no-format
-                >Sign up</.link> for an account now.
+                >Regístrate</.link> en un minuto.
               <% end %>
             </:subtitle>
           </.header>
@@ -28,9 +28,9 @@ defmodule SubcalWeb.UserLive.Login do
         <div :if={local_mail_adapter?()} class="alert alert-info">
           <.icon name="hero-information-circle" class="size-6 shrink-0" />
           <div>
-            <p>You are running the local mail adapter.</p>
+            <p>Estás usando el buzón de correo local.</p>
             <p>
-              To see sent emails, visit <.link href="/dev/mailbox" class="underline">the mailbox page</.link>.
+              Los correos enviados se ven en <.link href="/dev/mailbox" class="underline">el buzón</.link>.
             </p>
           </div>
         </div>
@@ -46,18 +46,18 @@ defmodule SubcalWeb.UserLive.Login do
             readonly={!!@current_scope}
             field={f[:email]}
             type="email"
-            label="Email"
+            label="Correo"
             autocomplete="username"
             spellcheck="false"
             required
             phx-mounted={JS.focus()}
           />
           <.button class="btn btn-primary w-full">
-            Log in with email <span aria-hidden="true">→</span>
+            Enviarme un link de acceso <span aria-hidden="true">→</span>
           </.button>
         </.form>
 
-        <div class="divider">or</div>
+        <div class="divider">o con contraseña</div>
 
         <.form
           :let={f}
@@ -71,7 +71,7 @@ defmodule SubcalWeb.UserLive.Login do
             readonly={!!@current_scope}
             field={f[:email]}
             type="email"
-            label="Email"
+            label="Correo"
             autocomplete="username"
             spellcheck="false"
             required
@@ -79,15 +79,15 @@ defmodule SubcalWeb.UserLive.Login do
           <.input
             field={@form[:password]}
             type="password"
-            label="Password"
+            label="Contraseña"
             autocomplete="current-password"
             spellcheck="false"
           />
           <.button class="btn btn-primary w-full" name={@form[:remember_me].name} value="true">
-            Log in and stay logged in <span aria-hidden="true">→</span>
+            Entrar y mantener la sesión <span aria-hidden="true">→</span>
           </.button>
           <.button class="btn btn-primary btn-soft w-full mt-2">
-            Log in only this time
+            Entrar solo esta vez
           </.button>
         </.form>
       </div>
@@ -120,7 +120,7 @@ defmodule SubcalWeb.UserLive.Login do
     end
 
     info =
-      "If your email is in our system, you will receive instructions for logging in shortly."
+      "Si tu correo está registrado, en un momento recibirás un link para entrar."
 
     {:noreply,
      socket

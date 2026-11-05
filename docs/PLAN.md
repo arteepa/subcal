@@ -1,6 +1,6 @@
 # Plan de reconstrucción de subcal
 
-> Estado: en ejecución (sesión de reconstrucción, nov 2026). Este documento es la
+> Estado: reconstrucción completada (nov 2026); todo lo listado en «Incluido» está implementado y con tests. Este documento es la
 > fuente de verdad de *qué* se está construyendo y *por qué*. `ARCHITECTURE.md`
 > describe *cómo* quedó construido.
 

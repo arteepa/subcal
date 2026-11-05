@@ -121,21 +121,31 @@ if config_env() == :prod do
   #
   # Check `Plug.SSL` for all available options in `force_ssl`.
 
-  # ## Configuring the mailer
+  # ## Mailer (magic links)
   #
-  # In production you need to configure the mailer to use a different adapter.
-  # Here is an example configuration for Mailgun:
-  #
-  #     config :subcal, Subcal.Mailer,
-  #       adapter: Swoosh.Adapters.Mailgun,
-  #       api_key: System.get_env("MAILGUN_API_KEY"),
-  #       domain: System.get_env("MAILGUN_DOMAIN")
-  #
-  # Most non-SMTP adapters require an API client. Swoosh supports Req, Hackney,
-  # and Finch out-of-the-box. This configuration is typically done at
-  # compile-time in your config/prod.exs:
-  #
-  #     config :swoosh, :api_client, Swoosh.ApiClient.Req
-  #
-  # See https://swoosh.hexdocs.pm/Swoosh.html#module-installation for details.
+  # Magic-link login needs outbound email. Set POSTMARK_API_KEY (and optionally
+  # MAIL_FROM) to send through Postmark; without it the app boots with the
+  # local adapter, which only stores emails in memory (no one can log in).
+  from_address = System.get_env("MAIL_FROM") || "subcal@#{host}"
+
+  case System.get_env("POSTMARK_API_KEY") do
+    nil ->
+      IO.puts(
+        :stderr,
+        "warning: POSTMARK_API_KEY is not set; login emails are only written to the log"
+      )
+
+      config :subcal, Subcal.Mailer,
+        adapter: Swoosh.Adapters.Logger,
+        log_full_email: true,
+        from_address: from_address
+
+    api_key ->
+      config :subcal, Subcal.Mailer,
+        adapter: Swoosh.Adapters.Postmark,
+        api_key: api_key,
+        from_address: from_address
+  end
+
+  config :swoosh, api_client: Swoosh.ApiClient.Req
 end

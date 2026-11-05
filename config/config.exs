@@ -23,6 +23,8 @@ config :subcal, :scopes,
     test_setup_helper: :register_and_log_in_user
   ]
 
+config :subcal, SubcalWeb.Gettext, default_locale: "es"
+
 config :subcal,
   ecto_repos: [Subcal.Repo],
   generators: [timestamp_type: :utc_datetime]

@@ -1,6 +1,8 @@
 defmodule Subcal.Sync.WorkerTest do
   use Subcal.DataCase, async: true
 
+  @moduletag :capture_log
+
   import Subcal.AccountsFixtures
   import Subcal.CalendarsFixtures
 

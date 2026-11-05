@@ -13,8 +13,9 @@ defmodule SubcalWeb.Router do
     plug :fetch_current_scope_for_user
   end
 
-  pipeline :api do
-    plug :accepts, ["json"]
+  # The ICS feed is fetched by calendar apps, not browsers: no session, no CSRF.
+  pipeline :feed do
+    plug :accepts, ["ics", "html", "text"]
   end
 
   scope "/", SubcalWeb do
@@ -23,18 +24,14 @@ defmodule SubcalWeb.Router do
     get "/", PageController, :home
   end
 
-  # Other scopes may use custom stacks.
-  # scope "/api", SubcalWeb do
-  #   pipe_through :api
-  # end
+  scope "/", SubcalWeb do
+    pipe_through :feed
+
+    get "/:slug/feed.ics", FeedController, :show
+  end
 
   # Enable LiveDashboard and Swoosh mailbox preview in development
   if Application.compile_env(:subcal, :dev_routes) do
-    # If you want to use the LiveDashboard in production, you should put
-    # it behind authentication and allow only admins to access it.
-    # If your application does not have an admins-only section yet,
-    # you can use Plug.BasicAuth to set up some basic authentication
-    # as long as you are also using SSL (which you should anyway).
     import Phoenix.LiveDashboard.Router
 
     scope "/dev" do
@@ -45,7 +42,7 @@ defmodule SubcalWeb.Router do
     end
   end
 
-  ## Authentication routes
+  ## Authenticated area: account settings and the calendar dashboard.
 
   scope "/", SubcalWeb do
     pipe_through [:browser, :require_authenticated_user]
@@ -54,10 +51,20 @@ defmodule SubcalWeb.Router do
       on_mount: [{SubcalWeb.UserAuth, :require_authenticated}] do
       live "/users/settings", UserLive.Settings, :edit
       live "/users/settings/confirm-email/:token", UserLive.Settings, :confirm_email
+
+      live "/dashboard", DashboardLive.Index, :index
+      live "/dashboard/calendars/new", DashboardLive.CalendarForm, :new
+      live "/dashboard/calendars/:id", DashboardLive.CalendarShow, :show
+      live "/dashboard/calendars/:id/edit", DashboardLive.CalendarForm, :edit
+      live "/dashboard/calendars/:id/events/new", DashboardLive.EventForm, :new
+      live "/dashboard/calendars/:id/events/:event_id/edit", DashboardLive.EventForm, :edit
     end
 
     post "/users/update-password", UserSessionController, :update_password
   end
+
+  ## Public area (works with or without a session). The public calendar page
+  ## is the catch-all, so it must stay last.
 
   scope "/", SubcalWeb do
     pipe_through [:browser]
@@ -67,6 +74,8 @@ defmodule SubcalWeb.Router do
       live "/users/register", UserLive.Registration, :new
       live "/users/log-in", UserLive.Login, :new
       live "/users/log-in/:token", UserLive.Confirmation, :new
+
+      live "/:slug", CalendarLive.Show, :show
     end
 
     post "/users/log-in", UserSessionController, :create

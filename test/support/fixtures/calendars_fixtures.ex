@@ -41,4 +41,25 @@ defmodule Subcal.CalendarsFixtures do
   end
 
   def fixture_ics(name), do: File.read!(Path.join([__DIR__, "ics", name]))
+
+  @doc "A small ICS feed with `count` all-day events starting tomorrow (one per day)."
+  def upcoming_ics(count, name \\ "Próximas fechas") do
+    events =
+      for n <- 1..count do
+        date = Date.utc_today() |> Date.add(n) |> Date.to_iso8601(:basic)
+        next = Date.utc_today() |> Date.add(n + 1) |> Date.to_iso8601(:basic)
+
+        """
+        BEGIN:VEVENT
+        UID:upcoming-#{n}
+        DTSTART;VALUE=DATE:#{date}
+        DTEND;VALUE=DATE:#{next}
+        SUMMARY:Evento #{n}
+        END:VEVENT
+        """
+      end
+
+    "BEGIN:VCALENDAR\nVERSION:2.0\nX-WR-CALNAME:#{name}\n" <>
+      Enum.join(events) <> "END:VCALENDAR\n"
+  end
 end

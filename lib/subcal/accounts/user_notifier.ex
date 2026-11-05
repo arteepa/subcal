@@ -9,7 +9,7 @@ defmodule Subcal.Accounts.UserNotifier do
     email =
       new()
       |> to(recipient)
-      |> from({"Subcal", "contact@example.com"})
+      |> from({"subcal", from_address()})
       |> subject(subject)
       |> text_body(body)
 
@@ -18,21 +18,25 @@ defmodule Subcal.Accounts.UserNotifier do
     end
   end
 
+  defp from_address do
+    Application.get_env(:subcal, Subcal.Mailer)[:from_address] || "subcal@example.com"
+  end
+
   @doc """
   Deliver instructions to update a user email.
   """
   def deliver_update_email_instructions(user, url) do
-    deliver(user.email, "Update email instructions", """
+    deliver(user.email, "Confirma tu nuevo correo en subcal", """
 
     ==============================
 
-    Hi #{user.email},
+    Hola, #{user.email}:
 
-    You can change your email by visiting the URL below:
+    Para confirmar el cambio de correo, abre este link:
 
     #{url}
 
-    If you didn't request this change, please ignore this.
+    Si no pediste este cambio, ignora este mensaje.
 
     ==============================
     """)
@@ -49,34 +53,34 @@ defmodule Subcal.Accounts.UserNotifier do
   end
 
   defp deliver_magic_link_instructions(user, url) do
-    deliver(user.email, "Log in instructions", """
+    deliver(user.email, "Tu link para entrar a subcal", """
 
     ==============================
 
-    Hi #{user.email},
+    Hola, #{user.email}:
 
-    You can log into your account by visiting the URL below:
+    Entra a tu cuenta con este link:
 
     #{url}
 
-    If you didn't request this email, please ignore this.
+    Si no lo pediste, ignora este mensaje.
 
     ==============================
     """)
   end
 
   defp deliver_confirmation_instructions(user, url) do
-    deliver(user.email, "Confirmation instructions", """
+    deliver(user.email, "Confirma tu cuenta de subcal", """
 
     ==============================
 
-    Hi #{user.email},
+    Hola, #{user.email}:
 
-    You can confirm your account by visiting the URL below:
+    Confirma tu cuenta con este link:
 
     #{url}
 
-    If you didn't create an account with us, please ignore this.
+    Si no creaste una cuenta en subcal, ignora este mensaje.
 
     ==============================
     """)

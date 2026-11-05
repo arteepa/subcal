@@ -1,6 +1,8 @@
 defmodule Subcal.CalendarsTest do
   use Subcal.DataCase, async: true
 
+  @moduletag :capture_log
+
   import Subcal.AccountsFixtures
   import Subcal.CalendarsFixtures
 
@@ -121,6 +123,22 @@ defmodule Subcal.CalendarsTest do
       cs = Calendars.change_event(calendar, event)
       assert Ecto.Changeset.get_field(cs, :start_time) == ~T[21:00:00]
       assert Ecto.Changeset.get_field(cs, :start_date) == ~D[2026-04-01]
+    end
+
+    test "an end time earlier than the start on the same date rolls into the next day", %{
+      scope: scope,
+      calendar: calendar
+    } do
+      {:ok, event} =
+        Calendars.create_event(scope, calendar, %{
+          title: "Noche",
+          start_date: "2026-04-01",
+          start_time: "21:00",
+          end_time: "01:00"
+        })
+
+      assert event.starts_at == ~U[2026-04-02 03:00:00Z]
+      assert event.ends_at == ~U[2026-04-02 07:00:00Z]
     end
 
     test "all-day events get an exclusive end date and a default duration", %{

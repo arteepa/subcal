@@ -11,13 +11,12 @@ defmodule SubcalWeb.UserLive.Registration do
       <div class="mx-auto max-w-sm">
         <div class="text-center">
           <.header>
-            Register for an account
+            Crea tu cuenta
             <:subtitle>
-              Already registered?
-              <.link navigate={~p"/users/log-in"} class="font-semibold text-brand hover:underline">
-                Log in
+              ¿Ya tienes cuenta?
+              <.link navigate={~p"/users/log-in"} class="font-semibold text-primary hover:underline">
+                Entra aquí
               </.link>
-              to your account now.
             </:subtitle>
           </.header>
         </div>
@@ -26,15 +25,15 @@ defmodule SubcalWeb.UserLive.Registration do
           <.input
             field={@form[:email]}
             type="email"
-            label="Email"
+            label="Correo"
             autocomplete="username"
             spellcheck="false"
             required
             phx-mounted={JS.focus()}
           />
 
-          <.button phx-disable-with="Creating account..." class="btn btn-primary w-full">
-            Create an account
+          <.button phx-disable-with="Creando cuenta…" class="btn btn-primary w-full">
+            Crear cuenta
           </.button>
         </.form>
       </div>
@@ -68,7 +67,7 @@ defmodule SubcalWeb.UserLive.Registration do
          socket
          |> put_flash(
            :info,
-           "An email was sent to #{user.email}, please access it to confirm your account."
+           "Te enviamos un correo a #{user.email}; ábrelo para confirmar tu cuenta."
          )
          |> push_navigate(to: ~p"/users/log-in")}
 

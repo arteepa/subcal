@@ -91,6 +91,9 @@ defmodule SubcalWeb do
       alias Phoenix.LiveView.JS
       alias SubcalWeb.Layouts
 
+      # Spanish date formatting for templates
+      import SubcalWeb.DateHelpers
+
       # Routes generation with the ~p sigil
       unquote(verified_routes())
     end
