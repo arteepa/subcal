@@ -67,8 +67,8 @@ en producción:
 | `DATABASE_URL` | Postgres (`ecto://USER:PASS@HOST/DB`). |
 | `SECRET_KEY_BASE` | `mix phx.gen.secret`. |
 | `PHX_HOST` | Dominio público (se usa para los links del feed). |
-| `POSTMARK_API_KEY` | Envío de los links de acceso por correo. Sin ella nadie puede entrar. |
-| `MAIL_FROM` | Remitente (default `subcal@$PHX_HOST`). |
+| `RESEND_API_KEY` | Envío de los links de acceso por correo (Resend). Sin ella nadie puede entrar. |
+| `MAIL_FROM` | Remitente (default `subcal@$PHX_HOST`). Su dominio debe estar verificado en Resend. |
 | `SYNC_DISABLED` | `true` para apagar el sincronizador en ese proceso. |
 
 El sincronizador corre dentro de la app, por eso `fly.toml` mantiene una

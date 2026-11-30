@@ -123,16 +123,16 @@ if config_env() == :prod do
 
   # ## Mailer (magic links)
   #
-  # Magic-link login needs outbound email. Set POSTMARK_API_KEY (and optionally
-  # MAIL_FROM) to send through Postmark; without it the app boots with the
-  # local adapter, which only stores emails in memory (no one can log in).
+  # Magic-link login needs outbound email. Set RESEND_API_KEY (and optionally
+  # MAIL_FROM) to send through Resend; without it the app boots with the
+  # Logger adapter, which only writes emails to the log (no one can log in).
   from_address = System.get_env("MAIL_FROM") || "subcal@#{host}"
 
-  case System.get_env("POSTMARK_API_KEY") do
+  case System.get_env("RESEND_API_KEY") do
     nil ->
       IO.puts(
         :stderr,
-        "warning: POSTMARK_API_KEY is not set; login emails are only written to the log"
+        "warning: RESEND_API_KEY is not set; login emails are only written to the log"
       )
 
       config :subcal, Subcal.Mailer,
@@ -142,7 +142,7 @@ if config_env() == :prod do
 
     api_key ->
       config :subcal, Subcal.Mailer,
-        adapter: Swoosh.Adapters.Postmark,
+        adapter: Swoosh.Adapters.Resend,
         api_key: api_key,
         from_address: from_address
   end
