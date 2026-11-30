@@ -13,6 +13,17 @@ defmodule Subcal.Release do
     end
   end
 
+  @doc """
+  Runs `priv/repo/seeds.exs` inside the running app, where the Repo and PubSub
+  are already started:
+
+      bin/subcal rpc "Subcal.Release.seed()"
+  """
+  def seed do
+    Code.eval_file(Application.app_dir(@app, "priv/repo/seeds.exs"))
+    :ok
+  end
+
   def rollback(repo, version) do
     load_app()
     {:ok, _, _} = Ecto.Migrator.with_repo(repo, &Ecto.Migrator.run(&1, :down, to: version))

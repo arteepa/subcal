@@ -3,6 +3,10 @@
 #
 #   mix run priv/repo/seeds.exs
 #
+# In production (release, no Mix), run it inside the running app:
+#
+#   bin/subcal rpc "Subcal.Release.seed()"
+#
 # Env:
 #   SEED_EMAIL       owner account (default seed@subcal.local)
 #   SEED_FIXTURES    "true" loads events from test/support/fixtures/ics instead
@@ -52,7 +56,10 @@ calendars = [
 ]
 
 load_fixtures? =
-  System.get_env("SEED_FIXTURES", if(Mix.env() == :dev, do: "true", else: "false")) == "true"
+  System.get_env(
+    "SEED_FIXTURES",
+    if(Code.ensure_loaded?(Mix) and Mix.env() == :dev, do: "true", else: "false")
+  ) == "true"
 
 for attrs <- calendars do
   calendar =
