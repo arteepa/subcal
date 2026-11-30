@@ -1,48 +1,65 @@
-# syntax = docker/dockerfile:1
+# Phoenix release image for Fly.io / any Docker host.
+# Build with: docker build -t subcal .
+ARG ELIXIR_VERSION=1.18.4
+ARG OTP_VERSION=27.3.4
+ARG DEBIAN_VERSION=bookworm-20250520-slim
 
-# Adjust NODE_VERSION as desired
-ARG NODE_VERSION=20.18.0
-FROM node:${NODE_VERSION}-slim AS base
+ARG BUILDER_IMAGE="hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-debian-${DEBIAN_VERSION}"
+ARG RUNNER_IMAGE="debian:${DEBIAN_VERSION}"
 
-LABEL fly_launch_runtime="Next.js"
+FROM ${BUILDER_IMAGE} AS builder
 
-# Node.js app lives here
+RUN apt-get update -y && apt-get install -y build-essential git \
+    && apt-get clean && rm -f /var/lib/apt/lists/*_*
+
 WORKDIR /app
 
-# Set production environment
-ENV NODE_ENV="production"
-ENV NEXT_TELEMETRY_DISABLED=1
+RUN mix local.hex --force && mix local.rebar --force
 
+ENV MIX_ENV="prod"
 
-# Throw-away build stage to reduce size of final image
-FROM base AS build
+COPY mix.exs mix.lock ./
+RUN mix deps.get --only $MIX_ENV
+RUN mkdir config
 
-# Install packages needed to build node modules
-RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y build-essential node-gyp pkg-config python-is-python3
+# Compile-time config first so dependency compilation is cached.
+COPY config/config.exs config/${MIX_ENV}.exs config/
+RUN mix deps.compile
 
-# Install node modules
-COPY package-lock.json package.json ./
-RUN npm ci
+COPY priv priv
+COPY lib lib
+COPY assets assets
 
-# Copy application code
-COPY . .
+RUN mix assets.setup
+RUN mix assets.deploy
+RUN mix compile
 
-# Build application for production
-RUN npm run build
+COPY config/runtime.exs config/
+COPY rel rel
+RUN mix release
 
+FROM ${RUNNER_IMAGE}
 
-# Final stage for app image
-FROM base
+RUN apt-get update -y && \
+    apt-get install -y libstdc++6 openssl libncurses5 locales ca-certificates \
+    && apt-get clean && rm -f /var/lib/apt/lists/*_*
 
-# Copy standalone build
-COPY --from=build /app/.next/standalone ./
-COPY --from=build /app/.next/static ./.next/static
-COPY --from=build /app/public ./public
+RUN sed -i '/en_US.UTF-8/s/^# //g' /etc/locale.gen && locale-gen
 
-# Start the server
-EXPOSE 3000
-ENV PORT=3000
-ENV HOSTNAME="0.0.0.0"
+ENV LANG=en_US.UTF-8
+ENV LANGUAGE=en_US:en
+ENV LC_ALL=en_US.UTF-8
 
-CMD ["node", "server.js"]
+WORKDIR /app
+RUN chown nobody /app
+
+ENV MIX_ENV="prod"
+
+COPY --from=builder --chown=nobody:root /app/_build/${MIX_ENV}/rel/subcal ./
+
+USER nobody
+
+ENV ECTO_IPV6=true
+ENV ERL_AFLAGS="-proto_dist inet6_tcp"
+
+CMD ["/app/bin/server"]

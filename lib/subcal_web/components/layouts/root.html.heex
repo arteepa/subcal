@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="subcal">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="csrf-token" content={get_csrf_token()} />
+    <meta name="theme-color" content="#1a1613" />
+    <meta
+      name="description"
+      content={
+        assigns[:meta_description] ||
+          "Comparte tus eventos con un link y deja que la gente los siga desde su app de calendario."
+      }
+    />
+    <.live_title default="subcal" suffix=" · subcal">{assigns[:page_title]}</.live_title>
+    <link rel="icon" type="image/png" href={~p"/images/logo.png"} />
+    <link phx-track-static rel="stylesheet" href={~p"/assets/css/app.css"} />
+    <script defer phx-track-static type="text/javascript" src={~p"/assets/js/app.js"}>
+    </script>
+  </head>
+  <body class="bg-base-100 text-base-content antialiased">
+    {@inner_content}
+  </body>
+</html>

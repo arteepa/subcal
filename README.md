@@ -1,111 +1,79 @@
 # subcal
 
-A web app for sharing iCalendar feeds with beautiful subscription pages.
+Comparte tus eventos con un link y deja que la gente los siga desde la app de
+calendario que ya usa (Apple Calendar, Google Calendar, Outlook).
 
-## Tech Stack
+subcal junta uno o más feeds iCalendar (ICS) —por ejemplo el calendario
+público de Google de un DJ, o la curación de eventos de una revista— los
+sincroniza en segundo plano a su propia base de datos y publica:
 
-- **Framework**: Next.js 14+ (App Router)
-- **Language**: TypeScript
-- **Styling**: Tailwind CSS v4
-- **UI Components**: Headless UI
-- **State Management**: Zustand
-- **Calendar Parsing**: ical.js
+- una **página pública** por calendario (`/:slug`) con los eventos agrupados
+  por día, y
+- un **feed ICS propio** (`/:slug/feed.ics`) al que la gente se suscribe. Como
+  el feed sale de nuestra copia, sigue funcionando aunque la fuente original
+  falle, y se pueden mezclar fuentes, agregar eventos a mano y ocultar lo que
+  no va.
 
-## Getting Started
+Los usuarios crean una cuenta con un link por correo (sin contraseña) y
+administran sus calendarios desde `/dashboard`.
 
-### Prerequisites
+Lee [`docs/PLAN.md`](docs/PLAN.md) para el porqué de cada decisión y
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) para cómo está armado.
 
-- Node.js 20+
-- npm
+## Stack
 
-### Installation
+Elixir 1.18 · Phoenix 1.8 · Phoenix LiveView 1.1 · Ecto + PostgreSQL ·
+Tailwind CSS 4 (+ daisyUI para los componentes base) · Req · tzdata.
 
-```bash
-npm install
-```
+## Desarrollo
 
-### Development
-
-```bash
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser.
-
-### Production Build
+Requisitos: Erlang/OTP 25+, Elixir 1.18, PostgreSQL (usuario `postgres` /
+contraseña `postgres` en `localhost`, ver `config/dev.exs`).
 
 ```bash
-npm run build
-npm start
+mix setup          # deps, base de datos, migraciones, seeds, assets
+mix phx.server     # http://localhost:4000
 ```
 
-## Project Structure
-
-```
-subcal/
-├── app/                    # Next.js App Router pages
-│   ├── layout.tsx          # Root layout
-│   ├── page.tsx            # Landing page
-│   ├── globals.css         # Global styles & Tailwind config
-│   └── [slug]/             # Dynamic calendar pages
-├── components/
-│   ├── ui/                 # Shared UI components
-│   ├── landing/            # Landing page components
-│   └── calendar/           # Calendar page components
-├── lib/                    # Utility functions
-│   ├── config.ts           # Calendar configurations
-│   ├── ics-parser.ts       # ICS file parsing
-│   ├── platform.ts         # Platform detection
-│   ├── types.ts            # TypeScript types
-│   └── utils.ts            # Helper functions
-├── stores/                 # Zustand state stores
-├── public/assets/          # Static assets
-└── types/                  # Additional type declarations
-```
-
-## Adding a Calendar
-
-Edit `lib/config.ts` to add new calendar configurations:
-
-```typescript
-const calendars: Record<string, CalendarConfig> = {
-  'your-slug': {
-    username: 'Your Name',
-    calendar: {
-      webCalUrl: 'webcal://...',
-      httpUrl: 'https://...',
-      name: 'Calendar Name',
-      description: 'Calendar description',
-      // ...
-    },
-    // ...
-  },
-}
-```
-
-The calendar will be available at `/your-slug`.
-
-## Deployment
-
-### Fly.io
+Los seeds crean la cuenta `seed@subcal.local` con los calendarios `/panorama`
+y `/artee` (en dev se cargan eventos de ejemplo desde
+`test/support/fixtures/ics`). Para entrar: pide el link en
+`/users/log-in` y ábrelo desde el buzón local en `/dev/mailbox`.
 
 ```bash
-fly deploy
+mix test           # suite completa
+mix precommit      # compile --warnings-as-errors, format, test
 ```
 
-### Docker
+## Cómo se usa
 
-```bash
-docker build -t subcal .
-docker run -p 3000:3000 subcal
-```
+1. Crea una cuenta y un calendario con su link corto (por ejemplo `artee`).
+2. Agrega como fuente la "dirección pública en formato iCal" de tu calendario
+   de Google (o cualquier URL `.ics` / `webcal://`). Se sincroniza al momento y
+   luego cada 30 minutos.
+3. Opcional: agrega eventos a mano y oculta los que no quieras publicar.
+4. Comparte `https://tu-dominio/artee`. Desde ahí la gente ve las fechas o se
+   suscribe con un toque; su app de calendario consulta
+   `https://tu-dominio/artee/feed.ics`.
 
-## Environment Variables
+## Despliegue
 
-| Variable | Description |
-|----------|-------------|
-| `NEXT_PUBLIC_FORMSPREE_ID` | Formspree form ID for interest form |
+El `Dockerfile` construye una release de Phoenix; `fly.toml` está listo para
+Fly.io (`fly launch --copy-config` y luego `fly deploy`). Variables de entorno
+en producción:
 
-## License
+| Variable | Uso |
+|---|---|
+| `DATABASE_URL` | Postgres (`ecto://USER:PASS@HOST/DB`). |
+| `SECRET_KEY_BASE` | `mix phx.gen.secret`. |
+| `PHX_HOST` | Dominio público (se usa para los links del feed). |
+| `POSTMARK_API_KEY` | Envío de los links de acceso por correo. Sin ella nadie puede entrar. |
+| `MAIL_FROM` | Remitente (default `subcal@$PHX_HOST`). |
+| `SYNC_DISABLED` | `true` para apagar el sincronizador en ese proceso. |
+
+El sincronizador corre dentro de la app, por eso `fly.toml` mantiene una
+máquina encendida (`min_machines_running = 1`).
+
+## Licencia
 
 MIT

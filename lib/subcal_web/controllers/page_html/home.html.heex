@@ -1,0 +1,82 @@
+<Layouts.app flash={@flash} current_scope={@current_scope} wide>
+  <section class="py-10 sm:py-20">
+    <p class="text-sm font-semibold uppercase tracking-[0.2em] text-primary">
+      Calendarios para compartir
+    </p>
+    <h1 class="mt-4 max-w-3xl text-4xl font-bold sm:text-6xl">
+      Tus fechas, en un link. En el calendario que ya usan.
+    </h1>
+    <p class="mt-6 max-w-2xl text-lg text-muted">
+      subcal junta eventos de tus calendarios (Google, Apple, cualquier feed ICS) y los publica en una
+      página limpia con su propio feed. Quien quiera puede verlos ahí o suscribirse desde Apple
+      Calendar, Google Calendar u Outlook y recibir las fechas nuevas automáticamente.
+    </p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <%= if @current_scope do %>
+        <.link navigate={~p"/dashboard"} class="btn btn-primary rounded-full px-6">Ir a mis calendarios</.link>
+      <% else %>
+        <.link navigate={~p"/users/register"} class="btn btn-primary rounded-full px-6">Crear mi calendario</.link>
+        <.link navigate={~p"/users/log-in"} class="btn btn-ghost rounded-full px-6">Ya tengo cuenta</.link>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="grid gap-4 sm:grid-cols-3">
+    <div class="rounded-box border border-line bg-base-200 p-6">
+      <.icon name="hero-arrow-path" class="size-6 text-primary" />
+      <h2 class="mt-4 text-lg font-semibold">Siempre disponible</h2>
+      <p class="mt-2 text-sm text-muted">
+        Sincronizamos tus fuentes en segundo plano y guardamos una copia. Si Google tarda o falla, tu
+        página y tu feed siguen respondiendo con lo último conocido.
+      </p>
+    </div>
+    <div class="rounded-box border border-line bg-base-200 p-6">
+      <.icon name="hero-calendar-days" class="size-6 text-primary" />
+      <h2 class="mt-4 text-lg font-semibold">Un día, una fecha</h2>
+      <p class="mt-2 text-sm text-muted">
+        Los eventos se agrupan por día. Si hay dos la misma noche, se ven juntos para que la gente
+        decida a cuál ir.
+      </p>
+    </div>
+    <div class="rounded-box border border-line bg-base-200 p-6">
+      <.icon name="hero-sparkles" class="size-6 text-primary" />
+      <h2 class="mt-4 text-lg font-semibold">Curación</h2>
+      <p class="mt-2 text-sm text-muted">
+        Mezcla varias fuentes, agrega eventos a mano y oculta lo que no va. Sirve igual para las
+        fechas de un artista que para la agenda de una revista.
+      </p>
+    </div>
+  </section>
+
+  <section class="mt-16 rounded-box border border-line bg-base-200 p-6 sm:p-10">
+    <h2 class="text-2xl font-bold">Cómo funciona</h2>
+    <ol class="mt-6 grid gap-6 sm:grid-cols-3">
+      <li>
+        <span class="text-sm font-semibold text-primary">01</span>
+        <h3 class="mt-1 font-semibold">Crea un calendario</h3>
+        <p class="mt-1 text-sm text-muted">
+          Elige un nombre y un link corto, por ejemplo <code class="rounded bg-base-300 px-1">/artee</code>.
+        </p>
+      </li>
+      <li>
+        <span class="text-sm font-semibold text-primary">02</span>
+        <h3 class="mt-1 font-semibold">Conecta tus fuentes</h3>
+        <p class="mt-1 text-sm text-muted">
+          Pega el link ICS público de tu calendario o captura eventos a mano.
+        </p>
+      </li>
+      <li>
+        <span class="text-sm font-semibold text-primary">03</span>
+        <h3 class="mt-1 font-semibold">Comparte</h3>
+        <p class="mt-1 text-sm text-muted">
+          La gente ve tus fechas en la web o se suscribe con un toque desde su app.
+        </p>
+      </li>
+    </ol>
+  </section>
+
+  <footer class="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-line py-8 text-sm text-muted">
+    <Layouts.wordmark class="text-base" />
+    <p>Hecho con Elixir y Phoenix LiveView.</p>
+  </footer>
+</Layouts.app>
